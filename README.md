@@ -119,7 +119,7 @@ This project follows a **modular backend architecture**:
 ### 1️⃣ Clone Repository
 
 ```bash id="m45g3p"
-git clone https://github.com/Calladitya/authentication-system-api.git
+git clone https://github.com/Calladitya/Authentication-System.git
 cd authentication-system-api
 ```
 
