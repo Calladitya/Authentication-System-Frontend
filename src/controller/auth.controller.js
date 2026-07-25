@@ -109,7 +109,7 @@ async function login(req, res) {
 
   if (!email || !password) {
     return res.status(400).json({
-      message: "All fields are required",
+      message: "All fields are required",//400 bad request ka status code use kiya h kyuki client se required fields missing hai
     });
   }
 
@@ -118,7 +118,7 @@ async function login(req, res) {
 
   if (!user) {
     return res.status(400).json({
-      message: "Invalid email or password",
+      message: "Invalid email or password",//400 bad request ka status code use kiya h kyuki email ya password invalid hai  
     });
   }
    if(!user.verified){//otp verify krne ke baad hi login kr payega user agr verified nhi h to login nhi kar payega
@@ -126,7 +126,7 @@ async function login(req, res) {
         message:"Please verify your email before logging in"
     })
    }
-  // 🔐 Compare password
+  //
   const ispasswordMatch = await bcrypt.compare(password, user.password);
 
   if (!ispasswordMatch) {
@@ -135,17 +135,17 @@ async function login(req, res) {
     });
   }
 
-  // 🔄 Generate refresh token
+  // 
   const refreshtoken = jwt.sign(
     { id: user._id },
     process.env.JWT_SECRET,
     { expiresIn: "7d" }
   );
 
-  // 🔒 Hash refresh token
+  // 
   const refreshTokenHash = await bcrypt.hash(refreshtoken, 10);
 
-  // 📦 Create session
+  // 
   const session = await sessionModel.create({
     userId: user._id,
     refreshToken: refreshTokenHash,
@@ -153,14 +153,14 @@ async function login(req, res) {
     userAgent: req.get("User-Agent"),
   });
 
-  // 🔐 Access token
+  //
   const accessToken = jwt.sign(
     { id: user._id, sessionId: session._id },
     process.env.JWT_SECRET,
     { expiresIn: "15m" }
   );
 
-  // 🍪 Cookie
+  // 
   res.cookie("refreshToken", refreshtoken, {
     httpOnly: true,
     secure: false,

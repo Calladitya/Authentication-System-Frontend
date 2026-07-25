@@ -2,32 +2,29 @@ const dotenv = require("dotenv");
 
 dotenv.config();
 
-if(!process.env.MONGO_URI) {
-    throw new Error("MONGO_URI is not defineed in environment variable")
-}
-if(!process.env.GOOGLE_CLIENT_ID) {
-    throw new Error("GOOGLE_CLIENT_ID is not defined in environment variable")
-}
-if(!process.env.GOOGLE_CLIENT_SECRET) {
-    throw new Error("GOOGLE_CLIENT_SECRET is not defined in environment variable")
-}
-if(!process.env.GOOGLE_REFRESH_TOKEN) {
-    throw new Error("GOOGLE_REFRESH_TOKEN is not defined in environment variable")
-}
-if(!process.env.GOOGLE_USER) {
-    throw new Error("GOOGLE_USER is not defined in environment variable")
-}
-if(!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not defined in environment variable")
+// Check required environment variables
+if (!process.env.MONGO_URI) {
+    throw new Error("MONGO_URI is not defined in environment variables");
 }
 
+if (!process.env.EMAIL) {
+    throw new Error("EMAIL is not defined in environment variables");
+}
 
+if (!process.env.APP_PASSWORD) {
+    throw new Error("APP_PASSWORD is not defined in environment variables");
+}
+
+if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is not defined in environment variables");
+}
+
+// Export configuration
 const config = {
     MONGO_URI: process.env.MONGO_URI,
-    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
-    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-    GOOGLE_REFRESH_TOKEN: process.env.GOOGLE_REFRESH_TOKEN,
-    GOOGLE_USER: process.env.GOOGLE_USER,
-    JWT_SECRET: process.env.JWT_SECRET
+    EMAIL: process.env.EMAIL,
+    APP_PASSWORD: process.env.APP_PASSWORD,
+    JWT_SECRET: process.env.JWT_SECRET,
 };
+
 module.exports = config;
