@@ -1,30 +1,21 @@
 const dotenv = require("dotenv");
-
 dotenv.config();
 
-// Check required environment variables
-if (!process.env.MONGO_URI) {
-    throw new Error("MONGO_URI is not defined in environment variables");
+for (const key of ["MONGO_URI", "JWT_SECRET"]) {
+  if (!process.env[key]) throw new Error(`${key} is not defined in environment variables`);
 }
 
-if (!process.env.EMAIL) {
-    throw new Error("EMAIL is not defined in environment variables");
-}
+const sameSite = (process.env.COOKIE_SAME_SITE || "none").toLowerCase();
+if (!["none", "lax", "strict"].includes(sameSite)) throw new Error("COOKIE_SAME_SITE must be none, lax, or strict");
 
-if (!process.env.APP_PASSWORD) {
-    throw new Error("APP_PASSWORD is not defined in environment variables");
-}
-
-if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not defined in environment variables");
-}
-
-// Export configuration
-const config = {
-    MONGO_URI: process.env.MONGO_URI,
-    EMAIL: process.env.EMAIL,
-    APP_PASSWORD: process.env.APP_PASSWORD,
-    JWT_SECRET: process.env.JWT_SECRET,
+module.exports = {
+  MONGO_URI: process.env.MONGO_URI,
+  JWT_SECRET: process.env.JWT_SECRET,
+  EMAIL: process.env.EMAIL,
+  APP_PASSWORD: process.env.APP_PASSWORD,
+  PORT: Number(process.env.PORT) || 3000,
+  FRONTEND_ORIGIN: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
+  PASSWORD_RESET_URL: process.env.PASSWORD_RESET_URL || `${process.env.FRONTEND_ORIGIN || "http://localhost:5173"}/reset-password`,
+  COOKIE_SAME_SITE: sameSite,
+  COOKIE_SECURE: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === "true" : sameSite === "none",
 };
-
-module.exports = config;

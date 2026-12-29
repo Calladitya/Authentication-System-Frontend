@@ -1,43 +1,17 @@
-const express = require("express");
+const { Router } = require("express");
 const controller = require("../controller/auth.controller");
-const { Router } = express;
+const requireAuth = require("../middleware/auth.middleware");
 
-const authRouter = Router();
+const router = Router();
+router.post("/register", controller.register);
+router.post("/login", controller.login);
+router.get("/me", requireAuth, controller.getMe);
+router.get("/get-me", requireAuth, controller.getMe);
+router.post("/refresh-token", controller.refreshToken);
+router.post("/logout", controller.Logout);
+router.post("/logout-all", requireAuth, controller.LogoutAllSessions);
+router.post("/verify-email", controller.verifyEmail);
+router.post("/forgot-password", controller.forgotPassword);
+router.post("/reset-password", controller.resetPassword);
 
-/**
-* POST /api/auth/register - Register a new user
-*/
-  authRouter.post("/register",controller.register);
-
-/**
- * POST /api/auth/login - Login a user
- */
-authRouter.post("/login",controller.login)
-
-/**
- * GET /api/auth/login - Login a user
- */  
-
-authRouter.get("/get-me",controller.getMe)
-
-/**
- * GET/api/auth/refresh-token - Refresh access token
- */
-authRouter.get("/refresh-token",controller.refreshToken)
-
-/**
- * GET/api/auth/logout - Logout a user
- */
-authRouter.get("/Logout",controller.Logout)
-
-/**
- * POST/api/auth/logout-all - Logout from all sessions
- */
-authRouter.post("/logout-all",controller.LogoutAllSessions)
-
-/**
- * POST/api/auth/verify-email - Verify OTP
- */
-authRouter.post("/verify-email",controller.verifyEmail)
-
-module.exports = authRouter;
+module.exports = router;

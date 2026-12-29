@@ -1,203 +1,58 @@
-# 🔐 Authentication System API
+# Authentication System API
 
-> A **secure, scalable, and production-ready authentication backend** built using **Node.js, Express, and MongoDB**, implementing industry-standard authentication and authorization practices.
+Express and MongoDB authentication backend. The repository contains no React application or frontend files; the API can be called by a separately hosted React client, including GitHub Pages.
 
----
+## Run locally
 
-## 🧠 Project Vision
+1. Run `npm install`.
+2. Copy `.env.example` to `.env` and set `MONGO_URI`, a private random `JWT_SECRET`, `FRONTEND_ORIGIN`, and the existing Gmail `EMAIL` and `APP_PASSWORD` values. Keep `.env` private.
+3. Set `PASSWORD_RESET_URL` to the reset page in the frontend. Set `COOKIE_SAME_SITE=none` and `COOKIE_SECURE=true` for separately hosted HTTPS frontend and API deployments. For same-site local development, use `COOKIE_SAME_SITE=lax` and `COOKIE_SECURE=false`.
+4. Run `npm run dev` (or `npm start`). The API listens on `PORT` (default `3000`); `GET /health` checks that the server is responding.
 
-The **Authentication System API** is designed to simulate a **real-world user authentication service** used in modern web applications.
+`FRONTEND_ORIGIN` must be one exact origin, including scheme and port, with no trailing slash. For GitHub Pages it is typically `https://USERNAME.github.io` or `https://USERNAME.github.io` with the repository path included only in reset URLs, not the origin.
 
-It focuses on building a **robust and secure identity layer**, which can be integrated into any frontend or microservice architecture.
+## Authentication API
 
-This project emphasizes:
+All endpoints are under `/api/auth` and use JSON. Browser requests must use `credentials: "include"` so the HTTP-only refresh cookie can be sent. Send the short-lived access token as `Authorization: Bearer <accessToken>` to protected endpoints. Login responds with `{ user, accessToken }`; refresh responds with `{ accessToken }`. Keep the access token in app memory and refresh it through `POST /api/auth/refresh-token` on reload or after a 401.
 
-* 🔐 Security-first development
-* 🧱 Clean and scalable architecture
-* ⚡ Efficient request handling
-* 📡 RESTful API standards
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/register` | Body: `name`, `email`, `password`, `confirmPassword`. Creates user and emails a verification code. |
+| POST | `/verify-email` | Body: `email`, `otp`. Verifies the code; codes expire after 5 minutes. |
+| POST | `/login` | Body: `email`, `password`. Returns access token and sets HTTP-only refresh cookie. |
+| GET | `/me` | Protected current user profile. |
+| POST | `/refresh-token` | Uses refresh cookie, rotates it, and returns new access token. |
+| POST | `/logout` | Revokes current refresh session and clears cookie. |
+| POST | `/logout-all` | Protected; revokes all of the current user's sessions. |
+| POST | `/forgot-password` | Body: `email`. Sends a 30-minute reset link if a verified account exists; response does not reveal account existence. |
+| POST | `/reset-password` | Body: `token`, `password`, `confirmPassword`. Consumes the reset token and revokes sessions. |
 
----
+The old `GET /api/auth/get-me` path remains as a protected compatibility alias. Passwords and reset tokens are never returned by API responses. Password reset uses the existing Nodemailer/Gmail setup. Email verification remains required before login.
 
-## ⚡ Key Highlights
+## Frontend
 
-* 🔐 JWT-based Authentication
-* 🛡️ Password Hashing with bcrypt
-* 🔑 Secure Login & Registration System
-* 🚧 Protected Routes via Middleware
-* 🧱 Modular Backend Architecture
-* 📦 MongoDB Integration (Mongoose)
+The Vite React frontend is in `client/`. It includes the landing page, registration, login, email OTP verification, forgot/reset password, protected dashboard, account settings, responsive navigation, and toast feedback. The access token stays in memory; refresh requests use the HTTP-only cookie. The client refreshes after reload and retries one protected request after a 401.
 
----
+Start the backend from the repository root:
 
-## ✨ Features
-
-### 🔐 Authentication
-
-* User registration system
-* Secure login functionality
-* JWT token generation
-* Stateless authentication
-
-### 🛡️ Security
-
-* Password hashing using bcrypt
-* Environment variable protection (`.env`)
-* Token-based route protection
-* Middleware-based authorization
-
-### ⚙️ Backend Design
-
-* RESTful API architecture
-* Clean and maintainable code structure
-* Separation of concerns
-
----
-
-## 🏗️ Architecture Overview
-
-This project follows a **modular backend architecture**:
-
-```bash id="r6y33s"
-├── controllers/     # Handles request logic
-├── models/          # Database schemas
-├── routes/          # API endpoints
-├── middleware/      # Authentication & error handling
-├── config/          # Database configuration
-├── utils/           # Helper functions
-├── app.js           # Entry point
-```
-
-### 💡 Why this structure?
-
-* Improves scalability
-* Keeps code clean and readable
-* Enables easy feature expansion
-
----
-
-## 🔐 Authentication Flow
-
-1. User sends credentials (email & password)
-2. Server validates user data
-3. Password is compared using bcrypt
-4. JWT token is generated
-5. Token is returned to client
-6. Client sends token in headers
-7. Middleware verifies token for protected routes
-
-👉 Ensures **secure, stateless authentication**
-
----
-
-## 📡 API Endpoints
-
-### 🔐 Auth Routes
-
-| Method | Endpoint           | Description                  |
-| ------ | ------------------ | ---------------------------- |
-| POST   | /api/auth/register | Register new user            |
-| POST   | /api/auth/login    | Authenticate user            |
-| GET    | /api/auth/profile  | Get user profile (Protected) |
-
----
-
-## 🛠️ Tech Stack
-
-| Category       | Technology       |
-| -------------- | ---------------- |
-| Backend        | Node.js, Express |
-| Database       | MongoDB          |
-| ODM            | Mongoose         |
-| Authentication | JWT              |
-| Security       | bcrypt           |
-
----
-
-## ⚙️ Getting Started
-
-### 1️⃣ Clone Repository
-
-```bash id="m45g3p"
-git clone https://github.com/Calladitya/Authentication-System.git
-cd authentication-system-api
-```
-
-### 2️⃣ Install Dependencies
-
-```bash id="n5j9a3"
+```bash
 npm install
-```
-
-### 3️⃣ Environment Variables
-
-Create a `.env` file:
-
-```env id="6em9gb"
-PORT=5000
-MONGO_URI=your_mongodb_connection
-JWT_SECRET=your_secret_key
-```
-
-### 4️⃣ Run Server
-
-```bash id="g0gnp4"
 npm run dev
 ```
 
----
+In a second terminal, start the frontend:
 
-## 🧪 Testing the API
-
-You can test endpoints using:
-
-* Postman
-* Thunder Client
-
-Make sure to include the JWT token in headers:
-
-```bash id="q8q9w0"
-Authorization: Bearer <your_token>
+```bash
+cd client
+npm install
+Copy-Item .env.example .env
+npm run dev
 ```
 
----
+The frontend defaults to `VITE_API_URL=http://localhost:3000/api`. For deployment, set it to the backend API base URL. Set `VITE_BASE_PATH=/Authentication-System/` for this repository's GitHub Pages project URL, or `/` for a user site/custom root. The Vite build emits a GitHub Pages `404.html` SPA fallback.
 
-## 📈 Future Improvements
+The verification API has no resend-code route, so the verification page explains that and does not pretend a resend occurred. The API also has no profile-editing or session-history endpoints; account settings show only returned user information and accurately mark recent activity unavailable.
 
-* 🔄 Refresh Token System
-* 📧 Email Verification / OTP
-* 🔐 Role-Based Access Control (RBAC)
-* 🚫 Rate Limiting & Brute-force Protection
-* 📄 Swagger API Documentation
-* 🌐 Deployment (Docker / AWS / Render)
+## Configuration and deployment
 
----
-
-## 🎯 What This Project Demonstrates
-
-* Understanding of **authentication systems**
-* Implementation of **secure backend practices**
-* Ability to design **scalable APIs**
-* Clean code & modular architecture
-* Real-world backend development skills
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**.
-
----
-
-## 🙌 Connect With Me
-
-* 💼 LinkedIn
-* 💻 GitHub
-
----
-
-## ⭐ Support
-
-If you found this project useful, give it a ⭐ on GitHub!
-
----
+The backend retains its existing MongoDB database and user fields (`username`, `email`, `password`, `verified`); API `name` maps to `username`. Existing Gmail credentials are needed for both verification and password reset emails. Deploy the API over HTTPS when the frontend is on GitHub Pages, use a strong `JWT_SECRET`, and set `FRONTEND_ORIGIN` to the frontend's exact origin (for a GitHub Pages project site, normally `https://USERNAME.github.io`). Set `PASSWORD_RESET_URL` to the deployed reset page, including its repository path when applicable. MongoDB must be reachable from the API host.
